@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil de {{ profile_user.username }} - GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+    <h1>👤 Perfil público de {{ profile_user.username }}</h1>
+    <nav>
+        <a href="{% url 'index' %}">🏠 Inicio</a> |
+        <a href="{% url 'new_asset' %}">📤 Subir Asset</a> |
+        <a href="{% url 'profile' %}">👤 Mi Perfil</a>
+    </nav>
+</header>
+
+<main style="padding: 20px; max-width: 900px; margin: auto;">
+    <section>
+        <h2>Información general</h2>
+        <p><strong>Nombre de usuario:</strong> {{ profile_user.username }}</p>
+        <p><strong>Email:</strong> {{ profile_user.email }}</p>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Assets subidos por {{ profile_user.username }}</h2>
+        {% if assets %}
+            <div class="grid">
+                {% for asset in assets %}
+                    <div class="card">
+                        <a href="{% url 'asset_detail' asset.id %}">
+                            {% if asset.cover_image %}
+                                <img src="{{ asset.cover_image.url }}" alt="{{ asset.title }}">
+                            {% else %}
+                                <img src="{% static 'img/default_cover.jpg' %}" alt="Sin imagen">
+                            {% endif %}
+                            <h3>{{ asset.title }}</h3>
+                        </a>
+                        <p>📂 {{ asset.category.name }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Este usuario no ha subido ningún asset todavía.</p>
+        {% endif %}
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>💬 Comentarios recibidos</h2>
+        {% if comments %}
+            <ul>
+                {% for comment in comments %}
+                    <li>
+                        <strong><a href="{% url 'public_profile' comment.user.username %}">{{ comment.user.username }}</a></strong>
+                        comentó en 
+                        <a href="{% url 'asset_detail' comment.asset.id %}">{{ comment.asset.title }}</a>:
+                        “{{ comment.content }}”
+                        <br><small>{{ comment.created_at|date:"d/m/Y H:i" }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Este usuario aún no ha recibido comentarios.</p>
+        {% endif %}
+    </section>
+</main>
+
+<footer>
+    <p>🎮 GameVault © 2025</p>
+</footer>
+</body>
+</html>

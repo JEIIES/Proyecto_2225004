@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ game.title }} - GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+    <h1>{{ game.title }}</h1>
+    <nav>
+        <a href="{% url 'game_list' %}">Volver a Juegos</a> |
+        <a href="{% url 'index' %}">Inicio</a>
+    </nav>
+</header>
+
+<section style="padding:20px;">
+    <div style="display:flex;align-items:center;gap:20px;">
+        {% if game.cover_image %}
+            <img src="{{ game.cover_image.url }}" alt="{{ game.title }}" style="width:200px;border-radius:10px;">
+        {% else %}
+            <img src="{% static 'img/default_cover.jpg' %}" alt="Sin imagen" style="width:200px;border-radius:10px;">
+        {% endif %}
+        <div>
+            <p>{{ game.description }}</p>
+            {% if game.release_date %}
+                <p><strong>Lanzamiento:</strong> {{ game.release_date|date:"d M Y" }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Assets disponibles para {{ game.title }}</h2>
+    {% if assets %}
+        <div class="grid">
+            {% for asset in assets %}
+            <div class="card">
+                <a href="{% url 'asset_detail' asset.id %}">
+                    {% if asset.cover_image %}
+                        <img src="{{ asset.cover_image.url }}" alt="{{ asset.title }}">
+                    {% else %}
+                        <img src="{% static 'img/default_cover.jpg' %}" alt="Sin imagen">
+                    {% endif %}
+                    <h3>{{ asset.title }}</h3>
+                </a>
+                <p>Autor: {{ asset.author.username }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No hay assets subidos para este juego todavía.</p>
+    {% endif %}
+</section>
+</body>
+</html>

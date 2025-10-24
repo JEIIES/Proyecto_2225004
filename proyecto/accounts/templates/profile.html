@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Perfil - GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .comment {
+            background: #111;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .comment small {
+            color: #999;
+        }
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .pagination a {
+            color: #00adee;
+            text-decoration: none;
+            margin: 0 10px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #1a1a1a;
+            border: 1px solid #00adee;
+        }
+        .pagination a:hover {
+            background: #00adee;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>MI PERFIL ({{ user.username }})</h1>
+    <a href="{% url 'index' %}" class="btn-home">INICIO</a>
+    <a href="{% url 'edit_profile' %}" class="btn-edit">EDITAR PERFIL</a>
+</header>
+{% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <p style="background:#00adee; padding:10px; border-radius:6px; color:white;">
+                {{ message }}
+            </p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main style="padding: 20px; max-width: 900px; margin: auto;">
+    <div class="profile-header">
+        {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="Avatar de {{ user.username }}" class="avatar">
+        {% else %}
+            <img src="{% static 'img/default_avatar.png' %}" alt="Avatar por defecto" class="avatar">
+        {% endif %}
+        <div>
+            <h2>{{ user.username }}</h2>
+            <p>{{ profile.bio|default:"Sin biografía aún." }}</p>
+        </div>
+    </div>
+
+    <h3>MIS ARCHIVOS</h3>
+    {% if user_assets %}
+        <ul>
+            {% for asset in user_assets %}
+                <li><a href="{% url 'asset_detail' asset.id %}">{{ asset.title }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No has subido ningún archivo todavía.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Comentarios recibidos</h3>
+    {% if comments %}
+        {% for comment in comments %}
+            <div class="comment">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    {% if comment.user.profile.avatar %}
+                        <img src="{{ comment.user.profile.avatar.url }}" class="avatar" style="width:40px;height:40px;">
+                    {% else %}
+                        <img src="{% static 'img/default_avatar.png' %}" class="avatar" style="width:40px;height:40px;">
+                    {% endif %}
+                    <strong>
+                        <a href="{% url 'public_profile' comment.user.username %}">
+                            {{ comment.user.username }}
+                        </a>
+                    </strong>
+                </div>
+                <p>"{{ comment.text }}"</p>
+                <small>{{ comment.created_at|date:"d/m/Y H:i" }}</small>
+            </div>
+        {% endfor %}
+
+        <div class="pagination">
+            {% if comments.has_previous %}
+                <a href="?page={{ comments.previous_page_number }}">Anterior</a>
+            {% endif %}
+            <span>Página {{ comments.number }} de {{ comments.paginator.num_pages }}</span>
+            {% if comments.has_next %}
+                <a href="?page={{ comments.next_page_number }}">Siguiente ➡️</a>
+            {% endif %}
+        </div>
+
+    {% else %}
+        <p>Aún no has recibido comentarios.</p>
+    {% endif %}
+</main>
+<footer>
+    <p>🎮 GameVault © 2025</p>
+</footer>
+</body>
+</html>

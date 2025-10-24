@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Subir nuevo archivo - GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+    <h1>Subir nuevo archivo</h1>
+    <nav>
+        <a href="{% url 'index' %}">INICIO</a> |
+        <a href="{% url 'profile' %}">MI PERFIL</a> |
+        <a href="{% url 'logout' %}">CERRAR SESÍON</a>
+    </nav>
+</header>
+
+<main class="upload-form-container">
+    <form method="POST" enctype="multipart/form-data" class="asset-upload-form">
+        {% csrf_token %}
+        
+        <label for="id_title">Título:</label>
+        {{ form.title }}
+
+        <label for="id_description">Descripción:</label>
+        {{ form.description }}
+
+        <label for="id_category">Categoría:</label>
+        {{ form.category }}
+
+        <label for="id_cover_image">Imagen de portada:</label>
+        {{ form.cover_image }}
+
+        <label for="id_file">Archivo descargable:</label>
+        <input type="file" name="file" id="id_file" accept=".zip,.rar,.7z,.png,.jpg,.jpeg,.txt,.pdf,.exe,.mod,.map">
+
+        <button type="submit" class="btn-primary">Subir Archivo</button>
+    </form>
+
+    <a href="{% url 'index' %}" class="btn-home">Volver al inicio</a>
+</main>
+
+<footer>
+    <p>🎮 GameVault © 2025</p>
+</footer>
+</body>
+</html>

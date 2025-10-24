@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ asset.title }} - GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+    <h1>{{ asset.title }}</h1>
+    <nav>
+        <a href="{% url 'index' %}">Inicio</a> |
+        <a href="{% url 'new_asset' %}">Subir Asset</a> |
+        <a href="{% url 'profile' %}">Mi Perfil</a> |
+        <a href="{% url 'logout' %}">Cerrar Sesión</a>
+    </nav>
+</header>
+
+<main class="asset-detail">
+    <div class="asset-image-container">
+        {% if asset.cover_image %}
+            <img src="{{ asset.cover_image.url }}" alt="{{ asset.title }}" class="asset-cover" id="assetCover">
+        {% else %}
+            <img src="{% static 'img/default_cover.jpg' %}" alt="Sin imagen" class="asset-cover" id="assetCover">
+        {% endif %}
+    </div>
+
+    <section class="asset-info">
+        <h2>Detalles</h2>
+        <p><strong>Categoría:</strong> {{ asset.category.name }}</p>
+        <p><strong>Autor:</strong>
+            {% if asset.author %}
+                <a href="{% url 'public_profile' asset.author.username %}">{{ asset.author.username }}</a>
+            {% else %}
+                Usuario desconocido
+            {% endif %}
+        </p>
+        <p><strong>Subido el:</strong> {{ asset.created_at|date:"d/m/Y" }}</p>
+        <p><strong>Promedio:</strong> {{ avg_rating }}</p>
+        <p><strong>Descargas:</strong> {{ asset.downloads }}</p>
+        <p class="asset-description"><strong>📝 Descripción:</strong> {{ asset.description }}</p>
+
+        {% if asset.file %}
+            <a href="{% url 'download_asset' asset.id %}" class="btn-download">⬇️ Descargar archivo</a>
+        {% else %}
+            <p><em>Este asset no tiene archivo para descargar.</em></p>
+        {% endif %}
+    </section>
+
+    <hr>
+
+    <section class="asset-rating-section">
+        <h2>Calificar</h2>
+        <form method="POST" class="rating-form">
+            {% csrf_token %}
+            {{ rating_form.score }}
+            <button type="submit" name="rating_submit" class="btn-primary">Enviar</button>
+        </form>
+    </section>
+
+    <hr>
+
+    <section class="asset-comments">
+        <h2>Comentarios</h2>
+        {% if comments %}
+            <ul class="comment-list">
+                {% for comment in comments %}
+                    <li class="comment-card">
+                        {% if comment.user %}
+                            <a href="{% url 'public_profile' comment.user.username %}" class="comment-author">{{ comment.user.username }}</a>:
+                        {% else %}
+                            <span class="comment-author">Usuario desconocido:</span>
+                        {% endif %}
+                        <p>{{ comment.text }}</p>
+                        <small>{{ comment.created_at|date:"d/m/Y H:i" }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="no-comments">No hay comentarios aún.</p>
+        {% endif %}
+
+        <form method="POST" class="comment-form">
+            {% csrf_token %}
+            {{ comment_form.text }}
+            <button type="submit" name="comment_submit" class="btn-primary">Comentar</button>
+        </form>
+    </section>
+
+    <a href="{% url 'index' %}" class="btn-home">← Volver al inicio</a>
+</main>
+
+<footer>
+    <p>🎮 GameVault © 2025</p>
+</footer>
+
+<script>
+const img = document.getElementById("assetCover");
+
+img.onclick = function() {
+    // crear modal
+    const modal = document.createElement("div");
+    modal.classList.add("modal");
+
+    const modalImg = document.createElement("img");
+    modalImg.src = this.src;
+    modalImg.style.maxWidth = "80%";   // ancho máximo 80%
+    modalImg.style.maxHeight = "80%";  // alto máximo 80%
+    modalImg.style.borderRadius = "12px";
+    modalImg.style.boxShadow = "0 4px 12px rgba(0,0,0,0.5)";
+    modalImg.style.transition = "transform 0.3s ease";
+    modalImg.style.transform = "scale(0.8)";  // efecto de agrandado inicial
+
+    // forzar animación al abrir
+    setTimeout(() => {
+        modalImg.style.transform = "scale(1)";
+    }, 10);
+
+    const closeBtn = document.createElement("span");
+    closeBtn.classList.add("modal-close");
+    closeBtn.innerHTML = "&times;";
+
+    modal.appendChild(modalImg);
+    modal.appendChild(closeBtn);
+    document.body.appendChild(modal);
+
+    // cerrar con X
+    closeBtn.onclick = function() {
+        modalImg.style.transform = "scale(0.8)";
+        setTimeout(() => document.body.removeChild(modal), 300);
+    }
+
+    // cerrar al hacer click fuera de la imagen
+    modal.onclick = function(e) {
+        if (e.target === modal) {
+            modalImg.style.transform = "scale(0.8)";
+            setTimeout(() => document.body.removeChild(modal), 300);
+        }
+    }
+}
+</script>
+</body>
+</html>

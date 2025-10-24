@@ -1,0 +1,14 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% load static %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <meta charset="UTF-8">
+    <title>Cerrar sesión - GameVault</title>
+</head>
+<body>
+    <h2>Has cerrado sesión.</h2>
+    <a href="{% url 'login' %}">Volver a iniciar sesión</a>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juegos - GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+    <h1>Juegos en GameVault</h1>
+    <nav>
+        <a href="{% url 'index' %}">Inicio</a> |
+        <a href="{% url 'new_asset' %}">Subir Asset</a>
+    </nav>
+</header>
+
+<div class="grid">
+    {% for game in games %}
+    <div class="card">
+        <a href="{% url 'game_detail' game.id %}">
+            {% if game.cover_image %}
+                <img src="{{ game.cover_image.url }}" alt="{{ game.title }}">
+            {% else %}
+                <img src="{% static 'img/default_cover.jpg' %}" alt="Sin imagen">
+            {% endif %}
+            <h3>{{ game.title }}</h3>
+        </a>
+        {% if game.release_date %}
+            <p>Lanzamiento: {{ game.release_date|date:"Y" }}</p>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No hay juegos registrados aún.</p>
+    {% endfor %}
+</div>
+</body>
+</html>

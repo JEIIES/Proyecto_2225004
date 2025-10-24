@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>GameVault 🎮</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<header>
+    <h1>🎮 GameVault</h1>
+    <nav>
+        {% if user.is_authenticated %}
+            <span>Bienvenido, {{ user.username }}!</span>
+            <a href="{% url 'profile' %}">Perfil</a>
+            <a href="{% url 'logout' %}">Cerrar sesión</a>
+            <a href="{% url 'new_asset' %}">Subir juego</a>
+        {% else %}
+            <a href="{% url 'login' %}">Iniciar sesión</a>
+            <a href="{% url 'register' %}">Registrarse</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <h2>Últimos Archivos Subidos</h2>
+
+    {% if recent_assets %}
+    <div class="assets-grid">
+        {% for asset in recent_assets %}
+        <div class="asset-card">
+            <a href="{% url 'asset_detail' asset.id %}">
+                {% if asset.cover_image %}
+                    <img src="{{ asset.cover_image.url }}" alt="{{ asset.title }}" class="asset-cover">
+                {% else %}
+                    <img src="{% static 'img/default_asset.png' %}" alt="Sin imagen" class="asset-cover">
+                {% endif %}
+                <h3>{{ asset.title }}</h3>
+            </a>
+            <p>{{ asset.description|truncatechars:100 }}</p>
+            <p><strong>Categoría:</strong> {{ asset.category.name }}</p>
+            <small>Subido por {{ asset.author.username }} | {{ asset.created_at|date:"d/m/Y" }}</small>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p>No hay assets subidos todavía.</p>
+    {% endif %}
+
+    <h2>Todos los Assets</h2>
+
+    {% if assets %}
+    <div class="assets-grid">
+        {% for asset in assets %}
+        <div class="asset-card">
+            <a href="{% url 'asset_detail' asset.id %}">
+                {% if asset.cover_image %}
+                    <img src="{{ asset.cover_image.url }}" alt="{{ asset.title }}" class="asset-cover">
+                {% else %}
+                    <img src="{% static 'img/default_asset.png' %}" alt="Sin imagen" class="asset-cover">
+                {% endif %}
+                <h3>{{ asset.title }}</h3>
+            </a>
+            <p><strong>Categoría:</strong> {{ asset.category.name }}</p>
+            <p>{{ asset.average_rating }} ⭐ | DL {{ asset.downloads }}</p>
+            <p>Por {{ asset.author.username }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p style="text-align:center;">No hay juegos disponibles aún.</p>
+    {% endif %}
+</main>
+
+<footer>
+    <p>🎮 GameVault © 2025</p>
+</footer>
+
+</body>
+</html>
